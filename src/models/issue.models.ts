@@ -17,12 +17,15 @@ export interface IssueAttributes {
   updatedAt?: Date;
 }
 
-interface IssueCreationAttributes
-  extends Optional<IssueAttributes, "id" | "createdAt" | "updatedAt"> { }
+interface IssueCreationAttributes extends Optional<
+  IssueAttributes,
+  "id" | "createdAt" | "updatedAt"
+> {}
 
 export class Issue
   extends Model<IssueAttributes, IssueCreationAttributes>
-  implements IssueAttributes {
+  implements IssueAttributes
+{
   public id!: number;
   public title!: string;
   public description?: string;
@@ -62,10 +65,10 @@ Issue.init(
       allowNull: false,
     },
   },
-  
+
   {
     sequelize,
     tableName: "issues",
     timestamps: true,
-  }
+  },
 );

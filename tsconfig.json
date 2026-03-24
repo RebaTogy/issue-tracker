@@ -40,9 +40,9 @@
     "baseUrl": "./src",
 
     /* Express / Node Compatibility */
-    "types": ["node", "express"]
+    "types": ["node", "express", "express-session", "./src/types/global.d.ts"]
   },
 
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.d.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts"]
 }

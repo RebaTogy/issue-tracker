@@ -1,20 +1,35 @@
-import { RequestHandler } from "express";
-import { ICreateIssue, issueService, IUpdateIssue } from "../services/issues.service";
+import { RequestHandler, Response } from "express";
+import {
+  ICreateIssue,
+  issueService,
+  IUpdateIssue,
+} from "../services/issues.service";
 import { StatusHistory } from "../models/statusHistory.model";
 import { Issue } from "../models/issue.models";
 
 class IssuesController {
-
   create: RequestHandler = async (req, res) => {
-    const { title, description, user_id } = req.body as ICreateIssue;
-
-    if (!title || !description || !user_id || !title.trim() || !description.trim()) {
+    const { title, description } = req.body;
+    const user_id = req.user?.id;
+    if (
+      !title ||
+      !description ||
+      !user_id ||
+      !title.trim() ||
+      !description.trim()
+    ) {
       return res.status(400).json({
-        error: "Title, description and user_id are required",
+        error: "Title and description are required",
       });
     }
-
-    const issue = await issueService.create({ title, description, user_id });
+    if (!req.user) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    const issue = await issueService.create({
+      title,
+      description,
+      user_id: req.user.id,
+    });
     return res.status(201).json(issue);
   };
 
@@ -55,9 +70,9 @@ class IssuesController {
     }
 
     const old_status = issue.status;
-    const newData: IUpdateIssue = {}
+    const newData: IUpdateIssue = {};
 
-    console.log({ title, status, description })
+    console.log({ title, status, description });
     if (title !== undefined) newData.title = title;
     if (description !== undefined) newData.description = description;
     if (status !== undefined) newData.status = status;
@@ -65,7 +80,6 @@ class IssuesController {
     await Issue.update(newData, { where: { id: id } });
 
     if (status !== undefined && old_status !== status) {
-
       await StatusHistory.create({
         issue_id: id,
         user_id: issueData.user_id,
@@ -79,7 +93,6 @@ class IssuesController {
       message: "Issue updated successfully",
       data: issue,
     });
-
   };
 
   delete: RequestHandler = async (req, res) => {

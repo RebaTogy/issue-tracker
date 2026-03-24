@@ -1,7 +1,10 @@
 import { DataTypes, Model, Optional } from "sequelize";
 import { sequelize } from "../config/database";
 
-interface UserAttributes {
+/**
+ * 1. Define attributes
+ */
+export interface UserAttributes {
   id: string;
   name: string;
   email: string;
@@ -10,21 +13,34 @@ interface UserAttributes {
   updatedAt?: Date;
 }
 
-interface UserCreationAttributes
-  extends Optional<UserAttributes, "id" | "createdAt" | "updatedAt"> { }
+/**
+ * 2. Define creation attributes (optional fields)
+ */
+interface UserCreationAttributes extends Optional<
+  UserAttributes,
+  "id" | "createdAt" | "updatedAt"
+> {}
 
+/**
+ * 3. Define Model class
+ */
 export class User
   extends Model<UserAttributes, UserCreationAttributes>
-  implements UserAttributes {
-  public id!: string;
-  public name!: string;
-  public email!: string;
-  public password!: string;
+  implements UserAttributes
+{
+  // ✅ Use "declare" (NOT public)
+  declare id: string;
+  declare name: string;
+  declare email: string;
+  declare password: string;
 
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
 }
 
+/**
+ * 4. Initialize model
+ */
 User.init(
   {
     id: {
@@ -42,6 +58,9 @@ User.init(
       type: DataTypes.STRING,
       allowNull: false,
       unique: true,
+      validate: {
+        isEmail: true,
+      },
     },
 
     password: {
@@ -49,10 +68,9 @@ User.init(
       allowNull: false,
     },
   },
-  
   {
     sequelize,
     tableName: "users",
     timestamps: true,
-  }
+  },
 );
